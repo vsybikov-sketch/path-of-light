@@ -189,7 +189,7 @@
           </div>
           <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/50 flex items-start gap-2.5">
             <span class="text-base leading-none mt-0.5">👆</span>
-            <div><span class="font-semibold text-slate-100">Управление:</span> коснись и веди пальцем в любом месте экрана (или используй WASD + мышь и F для фонаря).</div>
+            <div><span class="font-semibold text-slate-100">Управление:</span> веди пальцем в любом месте экрана, двойной тап — вкл/выкл фонарик (на ПК: WASD + мышь и F).</div>
           </div>
         </div>
         <button id="btnCloseIntro" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition">
@@ -687,6 +687,10 @@
           [587.33, 880, 1174.66, 1567.98].forEach((f, i) => {
             setTimeout(() => this.playTone(f, 'triangle', 0.26, 0.09), i * 50);
           });
+        },
+
+        lightSwitch(isOn) {
+          this.playTone(isOn ? 520 : 280, 'triangle', 0.06, 0.07, isOn ? 720 : 180);
         }
       };
 
@@ -1814,15 +1818,25 @@
             }
           }
 
-          // Collision with player -> drain battery & push shadow away
+          if (sh.stealthCd > 0) sh.stealthCd = Math.max(0, sh.stealthCd - dt);
+
+          // Collision with player -> only drains battery if flashlight is ON!
           if (distToPlayer < 0.55) {
-            state.battery = Math.max(0, state.battery - 22);
-            state.hitFlash = 1;
-            AudioFX.hitShadow();
-            showToast('👁️ Тень поглотила часть света! Выключай фонарик [F]!');
-            sh.x = state.maze.exit.x + 0.5;
-            sh.y = state.maze.exit.y + 0.5;
-            sh.alert = 0;
+            if (state.flashlightOn && state.battery > 0) {
+              state.battery = Math.max(0, state.battery - 22);
+              state.hitFlash = 1;
+              AudioFX.hitShadow();
+              showToast('👁️ Тень поглотила часть света! Выключай фонарик [2× тап / F]!');
+              sh.x = state.maze.exit.x + 0.5;
+              sh.y = state.maze.exit.y + 0.5;
+              sh.alert = 0;
+            } else if (!sh.stealthCd) {
+              sh.stealthCd = 4.5;
+              state.sparksEarned += 5;
+              meta.sparks += 5;
+              AudioFX.sparkPickup();
+              showToast('👻 Призрачный шаг в темноте! +5 ✨');
+            }
           }
         }
 
@@ -2836,11 +2850,30 @@
         joystick.mag = 0;
       }
 
+      let lastCanvasTapTime = 0;
+      let lastCanvasTapX = 0;
+      let lastCanvasTapY = 0;
+
       canvas.addEventListener('pointerdown', (e) => {
         if (!state || state.paused || state.won) return;
         if (e.pointerType !== 'touch' && e.button !== 0) return;
         e.preventDefault();
         AudioFX.init();
+
+        // Double-tap anywhere on maze toggles flashlight ON/OFF
+        const nowTap = performance.now();
+        const tapDist = Math.hypot(e.clientX - lastCanvasTapX, e.clientY - lastCanvasTapY);
+        if (nowTap - lastCanvasTapTime < 320 && tapDist < 52) {
+          state.flashlightOn = !state.flashlightOn;
+          AudioFX.lightSwitch(state.flashlightOn);
+          updateHUD();
+          lastCanvasTapTime = 0;
+        } else {
+          lastCanvasTapTime = nowTap;
+          lastCanvasTapX = e.clientX;
+          lastCanvasTapY = e.clientY;
+        }
+
         const rect = canvas.getBoundingClientRect();
         joystick.active = true;
         joystick.pointerId = e.pointerId;
@@ -2879,6 +2912,7 @@
         AudioFX.init();
         if (state && !state.won) {
           state.flashlightOn = !state.flashlightOn;
+          AudioFX.lightSwitch(state.flashlightOn);
           updateHUD();
         }
       });
