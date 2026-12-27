@@ -81,6 +81,7 @@
       0% { opacity: 0; transform: translateY(8px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
+    .hud-hidden { display: none !important; }
     .toast-anim {
       animation: toastIn 0.22s ease-out forwards;
     }
@@ -130,15 +131,15 @@
       </div>
     </div>
 
-    <!-- Row 2 on mobile / Center on desktop: Battery & Fever + Light Toggle -->
-    <div class="flex items-center gap-2.5 w-full md:flex-1 md:max-w-xs md:mx-4 md:order-2">
+    <!-- Row 2 on mobile / Center on desktop: Battery & Fever + Light Toggle (gameplay only) -->
+    <div id="batteryHudGroup" class="hud-hidden flex items-center gap-2.5 w-full md:flex-1 md:max-w-xs md:mx-4 md:order-2">
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between text-[11px] mb-1">
           <span class="font-semibold text-slate-300 flex items-center gap-1">
-            <span>🔋</span>
+            <span>🔮</span>
             <span id="batteryPct" class="tabular-nums">100%</span>
           </span>
-          <span id="feverLabel" class="text-amber-300 font-semibold hidden text-[10px]">⚡ СВЕРХЗАРЯД</span>
+          <span id="feverLabel" class="text-amber-300 font-semibold hidden text-[10px]">✨ СВЕРХЗАРЯД</span>
         </div>
         <div class="h-2 w-full rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/60">
           <div id="batteryBar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-100" style="width: 100%"></div>
@@ -148,7 +149,7 @@
         </div>
       </div>
       <button id="btnToggleLight" title="Вкл/выкл фонарик (F или Пробел)" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold hover:bg-amber-500/30 shrink-0 whitespace-nowrap">
-        🔦 Вкл
+        🏮 Свет
       </button>
     </div>
   </header>
@@ -165,35 +166,43 @@
 
 
 
-    <!-- Intro Game Description Popup (shown on launch) -->
+    <!-- Intro Story Popup (shown on launch) -->
     <div id="introOverlay" class="absolute inset-0 z-[60] flex items-center justify-center bg-[#04060c]/92 backdrop-blur-md p-4">
-      <div class="glass-panel max-w-md w-full max-h-[84dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-2xl border border-amber-400/30">
+      <div class="glass-panel max-w-md w-full max-h-[85dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-2xl border border-amber-400/30">
         <div class="flex items-center gap-3 mb-3">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shrink-0 shadow-lg shadow-amber-500/25">🔦</div>
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shrink-0 shadow-lg shadow-amber-500/25">🏮</div>
           <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Добро пожаловать в «Тропу света»</h2>
-            <p class="text-[11px] text-amber-300/90 font-medium">Тёмный лабиринт, где свет — твой главный ресурс</p>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Тропа света</h2>
+            <p class="text-[11px] text-amber-300/90 font-medium">Хроники Ордена Магов Света</p>
           </div>
         </div>
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3.5">
-          Ты оказываешься в абсолютно тёмном лабиринте с фонариком в руках. Пока луч освещает коридор, ты видишь стены и предметы — но как только отворачиваешься, пройденный путь плавно растворяется обратно во тьме.
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-3">
+          Великий Дух из иного измерения пришёл погрузить наш мир в вечную мглу, где гаснет любой обычный огонь. Лишь <span class="text-amber-300 font-semibold">Орден Магов Света</span> сумел дать ему отпор с помощью магических фонарей. Тогда Дух запечатал магов в <span class="text-indigo-300 font-semibold">Лабиринте Вечности</span>, чтобы они блуждали во тьме, пока их свет не иссякнет.
         </p>
         <div class="space-y-2 text-xs text-slate-300 mb-4">
           <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/50 flex items-start gap-2.5">
-            <span class="text-base leading-none mt-0.5">🔋</span>
-            <div><span class="font-semibold text-slate-100">Береги заряд:</span> собирай батарейки и искры, зажигай жаровни в тупиках и оставляй маяки на развилках.</div>
+            <span class="text-base leading-none mt-0.5">🔮</span>
+            <div><span class="font-semibold text-slate-100">Тьма смыкается за спиной:</span> собирай искры и батарейки пропавших магов, зажигай жаровни и ищи записки в треснувших стенах.</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/50 flex items-start gap-2.5">
-            <span class="text-base leading-none mt-0.5">🪲</span>
-            <div><span class="font-semibold text-slate-100">Используй бустеры:</span> светлячок укажет путь на 3 секунды, сонар просветит стены, а призма даст свет на 360°.</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/50 flex items-start gap-2.5">
-            <span class="text-base leading-none mt-0.5">👆</span>
-            <div><span class="font-semibold text-slate-100">Управление:</span> веди пальцем в любом месте экрана, двойной тап — вкл/выкл фонарик (на ПК: WASD + мышь и F).</div>
+            <span class="text-base leading-none mt-0.5">🪄</span>
+            <div><span class="font-semibold text-slate-100">Управление:</span> веди пальцем в любом месте поля, двойной тап — вкл/выкл фонарик (на ПК: WASD + мышь и F).</div>
           </div>
         </div>
         <button id="btnCloseIntro" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition">
-          Понятно, к меню →
+          Войти в Орден →
+        </button>
+      </div>
+    </div>
+
+    <!-- Chapter Story Banner Modal (brief atmospheric intro per chapter) -->
+    <div id="chapterStoryOverlay" class="hidden absolute inset-0 z-[55] flex items-center justify-center bg-[#04060c]/88 backdrop-blur-sm p-4">
+      <div class="glass-panel max-w-sm w-full rounded-2xl p-5 shadow-2xl border border-amber-400/35 text-center">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-1" id="chapStoryTag">Глава 1</div>
+        <h3 class="text-lg font-extrabold text-white mb-2.5" id="chapStoryTitle">Первая ловушка</h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5" id="chapStoryText"></p>
+        <button id="btnCloseChapterStory" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition">
+          Зажечь фонарь →
         </button>
       </div>
     </div>
@@ -202,7 +211,7 @@
     <div id="welcomeOverlay" class="absolute inset-0 z-40 flex items-center justify-center bg-[#05070e]/88 backdrop-blur-sm p-4">
       <div class="glass-panel max-w-sm w-full max-h-[84dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-2xl border border-amber-400/25">
         <div class="flex flex-col items-center text-center mb-5">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-3xl shadow-lg shadow-amber-500/25 mb-3">🔦</div>
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-3xl shadow-lg shadow-amber-500/25 mb-3">🏮</div>
           <h2 class="text-2xl font-extrabold text-white tracking-tight">Тропа света</h2>
           <div class="flex items-center gap-3 mt-3 text-[11px] font-semibold text-slate-300">
             <span class="px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-700/60">Уровень <span id="menuCurLvl" class="text-amber-300">1</span></span>
@@ -213,16 +222,19 @@
 
         <div class="flex flex-col gap-2.5 mb-4">
           <button id="btnStartGame" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2">
-            <span>▶</span><span id="btnStartGameText">Войти в лабиринт</span>
+            <span>⚔️</span><span id="btnStartGameText">Войти в лабиринт</span>
           </button>
           <button id="btnMenuCareer" class="w-full py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 text-slate-100 font-bold text-sm transition flex items-center justify-center gap-2">
-            <span>🏆</span><span>Карьера</span>
+            <span>🛡️</span><span>Карьера</span>
+          </button>
+          <button id="btnMenuShop" class="w-full py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 font-bold text-sm transition flex items-center justify-center gap-2">
+            <span>💰</span><span>Лавка артефактов</span>
           </button>
           <button id="btnMenuUpgrades" class="w-full py-3 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 font-bold text-sm transition flex items-center justify-center gap-2">
-            <span>🛠️</span><span>Улучшения</span>
+            <span>🪄</span><span>Улучшения</span>
           </button>
           <button id="btnMenuSettings" class="w-full py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 text-slate-100 font-bold text-sm transition flex items-center justify-center gap-2">
-            <span>⚙️</span><span>Настройки</span>
+            <span>🧭</span><span>Настройки</span>
           </button>
         </div>
 
@@ -237,7 +249,7 @@
       <div class="glass-panel max-w-lg w-full max-h-[86dvh] overflow-y-auto rounded-2xl p-4 sm:p-5 shadow-2xl border border-amber-400/30">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-white">🏆 Карьера</h2>
+            <h2 class="text-lg font-extrabold text-white">🛡️ Карьера</h2>
             <p class="text-xs text-slate-400">Главы, звёзды и рекорды прохождения</p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -263,12 +275,20 @@
 
         <div id="careerChaptersList" class="space-y-3 mb-4"></div>
 
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">📜 Записки пропавших магов</h3>
+            <span id="careerNotesCount" class="text-[11px] font-bold text-amber-300">0 / 6</span>
+          </div>
+          <div id="careerNotesList" class="space-y-1.5"></div>
+        </div>
+
         <div class="flex flex-col sm:flex-row gap-2">
           <button id="btnCareerBonus" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-yellow-400/25 to-amber-500/25 border border-amber-400/50 text-amber-200 font-bold text-xs hover:from-yellow-400/35 hover:to-amber-500/35 transition">
             ✨ Золотой бонус (20с)
           </button>
           <button id="btnCareerWorkshop" class="flex-1 py-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-bold text-xs hover:bg-indigo-500/30 transition">
-            🛠️ Улучшения и иконка
+            🪄 Улучшения и иконка
           </button>
         </div>
       </div>
@@ -279,7 +299,7 @@
       <div class="glass-panel max-w-md w-full max-h-[86dvh] overflow-y-auto rounded-2xl p-4 sm:p-5 shadow-2xl border border-indigo-400/30">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-white">⚙️ Настройки</h2>
+            <h2 class="text-lg font-extrabold text-white">🧭 Настройки</h2>
             <p class="text-xs text-slate-400">Курсор управления, звук и прогресс</p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -344,6 +364,33 @@
       </div>
     </div>
 
+    <!-- Booster Shop Modal -->
+    <div id="shopOverlay" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-[#05070e]/85 backdrop-blur-sm p-3 sm:p-4">
+      <div class="glass-panel max-w-md w-full max-h-[86dvh] overflow-y-auto rounded-2xl p-4 sm:p-5 shadow-2xl border border-emerald-400/30">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">💰 Лавка артефактов</h2>
+            <p class="text-xs text-slate-400">Купленные бустеры добавляются к запасу на каждом уровне</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">✨ <span id="shopSparks">0</span></span>
+            <button id="btnShopBack" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">← Меню</button>
+            <button id="btnCloseShop" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold">✕</button>
+          </div>
+        </div>
+
+        <div id="shopItemsList" class="space-y-2 mb-3"></div>
+
+        <button id="btnBuyBundle" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400/20 to-amber-400/20 border border-amber-400/45 hover:border-amber-300 text-left flex items-center justify-between gap-2 transition">
+          <div>
+            <div class="text-xs font-extrabold text-amber-200">⚜️ Сундук Ордена (все 5 реликвий ×1)</div>
+            <div class="text-[10px] text-slate-300">Выгода 12 ✨ вместо покупки по отдельности</div>
+          </div>
+          <span id="bundlePriceTag" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">55 ✨</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Victory Overlay -->
     <div id="victoryOverlay" class="hidden absolute inset-0 z-40 flex items-end sm:items-center justify-center pointer-events-none p-4">
       <div class="glass-panel pointer-events-auto max-w-sm w-full rounded-2xl p-5 shadow-2xl border border-amber-400/35">
@@ -371,7 +418,7 @@
         </button>
         <div class="flex gap-2">
           <button id="btnVicWorkshop" class="flex-1 py-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-semibold text-xs hover:bg-indigo-500/30 transition">
-            🛠️ Улучшения
+            🪄 Улучшения
           </button>
           <button id="btnNextLevel" class="flex-[1.6] py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition">
             Следующий →
@@ -385,7 +432,7 @@
       <div class="glass-panel max-w-lg w-full max-h-[88vh] overflow-y-auto rounded-2xl p-5 shadow-2xl border border-indigo-400/30">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-white">🛠️ Улучшения</h2>
+            <h2 class="text-lg font-extrabold text-white">🪄 Улучшения</h2>
             <p class="text-xs text-slate-400">Прокачивай фонарик и стили луча за искры</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -474,11 +521,11 @@
     </div>
   </main>
 
-  <!-- Bottom Booster Dock (Portrait-friendly 5-col grid on mobile, centered row on desktop) -->
-  <footer class="glass-panel safe-bottom z-20 px-2 pt-2 grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:justify-center sm:gap-2.5 shrink-0">
+  <!-- Bottom Booster Dock (gameplay only) -->
+  <footer id="boosterDock" class="hud-hidden glass-panel safe-bottom z-20 px-2 pt-2 grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:justify-center sm:gap-2.5 shrink-0">
     <button id="boostFirefly" data-boost="firefly" class="booster-btn relative flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-3.5 pt-2 pb-1.5 sm:py-1.5 rounded-xl bg-slate-800/85 border border-slate-700/70 hover:border-amber-400/50 min-w-0">
       <div class="flex items-center gap-1 sm:contents">
-        <span class="text-base sm:text-lg leading-none">🪲</span>
+        <span class="text-base sm:text-lg leading-none">🦋</span>
         <span id="cntFirefly" class="sm:order-3 sm:ml-1 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold tabular-nums leading-none">1</span>
       </div>
       <div class="leading-tight text-center sm:text-left min-w-0 max-w-full sm:order-2">
@@ -489,7 +536,7 @@
 
     <button id="boostSonar" data-boost="sonar" class="booster-btn relative flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-3.5 pt-2 pb-1.5 sm:py-1.5 rounded-xl bg-slate-800/85 border border-slate-700/70 hover:border-cyan-400/50 min-w-0">
       <div class="flex items-center gap-1 sm:contents">
-        <span class="text-base sm:text-lg leading-none">📡</span>
+        <span class="text-base sm:text-lg leading-none">🔔</span>
         <span id="cntSonar" class="sm:order-3 sm:ml-1 px-1.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 text-[10px] font-bold tabular-nums leading-none">2</span>
       </div>
       <div class="leading-tight text-center sm:text-left min-w-0 max-w-full sm:order-2">
@@ -500,7 +547,7 @@
 
     <button id="boostSpeed" data-boost="speed" class="booster-btn relative flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-3.5 pt-2 pb-1.5 sm:py-1.5 rounded-xl bg-slate-800/85 border border-slate-700/70 hover:border-emerald-400/50 min-w-0">
       <div class="flex items-center gap-1 sm:contents">
-        <span class="text-base sm:text-lg leading-none">⚡</span>
+        <span class="text-base sm:text-lg leading-none">🪶</span>
         <span id="cntSpeed" class="sm:order-3 sm:ml-1 px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold tabular-nums leading-none">1</span>
       </div>
       <div class="leading-tight text-center sm:text-left min-w-0 max-w-full sm:order-2">
@@ -704,6 +751,51 @@
         { id: 'prism', name: 'Радужная призма', cost: 140, core: '#fef08a', mid: 'rgba(244,114,182,0.30)', edge: 'rgba(56,189,248,0)', accent: '#f472b6', rainbow: true }
       ];
 
+      const CHAPTER_STORIES = {
+        1: {
+          tag: 'Глава 1 • Катакомбы',
+          title: 'Первая ловушка',
+          text: 'Окраина измерения Духа, куда сбрасывают пленённых магов. Чужая мгла смыкается сразу за твоим лучом — собирай искры наставников и не дай фонарю погаснуть.'
+        },
+        3: {
+          tag: 'Глава 2 • Обсерватория',
+          title: 'Печать Ордена',
+          text: 'Старшие маги успели возвести здесь наблюдательный зал и спрятали золотые ключи-печати, чтобы Дух не смог навсегда замуровать путь обратно в наш мир.'
+        },
+        5: {
+          tag: 'Глава 3 • Зеркальные залы',
+          title: 'Ярость Архитектора',
+          text: 'Дух заметил, что один из магов не сдался. Он ломает геометрию тюрьмы: стены сдвигаются по его воле, а зеркальные разломы перебрасывают путника в темноту.'
+        },
+        7: {
+          tag: 'Глава 4 • Живая тень',
+          title: 'Охота в сердце мглы',
+          text: 'В самом ядре лабиринта Дух выпустил своих Теней-Стражей. Они слепы во мраке, но чуют магию фонаря. Погаси свет двойным тапом, чтобы пройти незамеченным.'
+        },
+        9: {
+          tag: 'Бездна • Бесконечный режим',
+          title: 'Эхо за гранью',
+          text: 'Печать прорвана, и Орден спасён! Но глубоко внизу всё ещё дышат бесконечные чертоги Духа — сюда спускаются самые смелые маги за редкими искрами и рекордами.'
+        }
+      };
+
+      const MAGE_NOTES = [
+        { id: 0, author: 'Архимаг Элиан', text: '«Обычный огонь гаснет здесь за вдох. Только астральный луч держит стены на расстоянии.»' },
+        { id: 1, author: 'Ученица Лира', text: '«Я оставила жаровню в тупике. Если вдохнуть в неё свет, этот островок больше не поглотит мгла.»' },
+        { id: 2, author: 'Хранитель Вейн', text: '«Ключи спрятаны не от нас, а от Духа. Найди золото — и врата круга отзовутся.»' },
+        { id: 3, author: 'Мастер Зеркал', text: '«Когда стены начинают двигаться, не верь памяти — слушай эхолокатор.»' },
+        { id: 4, author: 'Тень-разведчик', text: '«Парадокс Ордена: в сердце тьмы сильнее тот, кто умеет вовремя погасить собственный фонарь.»' },
+        { id: 5, author: 'Последняя запись', text: '«Иногда хватка Духа дрожит, и на 12 секунд прорывается кристалл нашего мира. Хватай его не раздумывая!»' }
+      ];
+
+      const SHOP_ITEMS = [
+        { id: 'firefly', icon: '🦋', name: 'Светлячок', desc: 'Летит 3с по кратчайшему пути к цели', cost: 15 },
+        { id: 'sonar', icon: '🔔', name: 'Эхолокатор', desc: 'Звуковая волна просвечивает стены', cost: 12 },
+        { id: 'speed', icon: '🪶', name: 'Рывок (Скорость)', desc: '+60% к скорости бега на 6 секунд', cost: 12 },
+        { id: 'flare', icon: '🔥', name: 'Маяк', desc: 'Оставляет постоянный свет на развилке', cost: 10 },
+        { id: 'prism', icon: '💎', name: 'Призма 360°', desc: 'Круговое освещение на 5 секунд', cost: 18 }
+      ];
+
       const UPGRADE_DEFS = [
         { id: 'batteryCap', name: 'Ёмкость батареи', desc: '+15% к запасу энергии', max: 4, baseCost: 25 },
         { id: 'beamWidth', name: 'Ширина луча', desc: '+12° к углу фонарика', max: 4, baseCost: 30 },
@@ -720,6 +812,9 @@
         activeSkin: 'amber',
         cursor: { rotSpeed: 12, diameter: 84, color: '#fbbf24', thickness: 2.5 },
         playerIcon: { shape: 'circle', color: '#f8fafc' },
+        boosterBag: { firefly: 0, sonar: 0, speed: 0, flare: 0, prism: 0 },
+        foundNotes: [],
+        seenChapters: [],
         bestStreak: 0,
         levelStats: {}
       };
@@ -733,6 +828,9 @@
           meta.upgrades = Object.assign(JSON.parse(JSON.stringify(defaultSave.upgrades)), parsed.upgrades || {});
           meta.cursor = Object.assign(JSON.parse(JSON.stringify(defaultSave.cursor)), parsed.cursor || {});
           meta.playerIcon = Object.assign(JSON.parse(JSON.stringify(defaultSave.playerIcon)), parsed.playerIcon || {});
+          meta.boosterBag = Object.assign(JSON.parse(JSON.stringify(defaultSave.boosterBag)), parsed.boosterBag || {});
+          meta.foundNotes = Array.isArray(parsed.foundNotes) ? parsed.foundNotes : [];
+          meta.seenChapters = Array.isArray(parsed.seenChapters) ? parsed.seenChapters : [];
           meta.levelStats = Object.assign({}, parsed.levelStats || {});
         }
       } catch (e) {}
@@ -1198,12 +1296,20 @@
             baseSpeed: cfg.isBonus ? 4.3 : 3.6,
             hasKey: !cfg.hasKey
           },
-          boosters: {
+          baseBoosters: {
             firefly: cfg.isBonus ? 0 : (lvl >= 2 ? 2 : 1),
             sonar: cfg.isBonus ? 2 : (2 + bonusSonar),
             speed: cfg.isBonus ? 1 : 1,
             flare: cfg.isBonus ? 0 : 1,
             prism: cfg.isBonus ? 2 : 1
+          },
+          usedBase: { firefly: 0, sonar: 0, speed: 0, flare: 0, prism: 0 },
+          boosters: {
+            firefly: (cfg.isBonus ? 0 : (lvl >= 2 ? 2 : 1)) + (meta.boosterBag.firefly || 0),
+            sonar: (cfg.isBonus ? 2 : (2 + bonusSonar)) + (meta.boosterBag.sonar || 0),
+            speed: 1 + (meta.boosterBag.speed || 0),
+            flare: (cfg.isBonus ? 0 : 1) + (meta.boosterBag.flare || 0),
+            prism: (cfg.isBonus ? 2 : 1) + (meta.boosterBag.prism || 0)
           },
           flares: [],
           sonars: [],
@@ -1224,9 +1330,13 @@
           showToast('🔥 Горячая серия! +1 бесплатный Эхолокатор');
         }
         if (cfg.isBonus) {
-          showToast('✨ Золотой бонус-уровень! Собери максимум искр за 20с!');
-        } else if (cfg.hasKey) {
-          showToast('🗝️ Найди золотой ключ, чтобы открыть выход!');
+          showToast('✨ Прорыв света! Собери максимум искр за 20с!');
+        } else {
+          if (hasStartedOnce && CHAPTER_STORIES[lvl] && !meta.seenChapters.includes(lvl)) {
+            showChapterStory(lvl);
+          } else if (cfg.hasKey) {
+            showToast('🗝️ Найди золотой ключ-печать, чтобы открыть выход!');
+          }
         }
       }
 
@@ -1256,13 +1366,23 @@
           state.fever = 0;
           state.feverTimer = 5.5;
           AudioFX.prismActivate();
-          showToast('⚡ СВЕРХЗАРЯД! Яркий свет и ускорение (5.5с)');
+          showToast('✨ СВЕРХЗАРЯД! Яркий свет и ускорение (5.5с)');
         }
       }
 
       // ============================================================
       // BOOSTERS
       // ============================================================
+      function consumeBoosterCharge(type) {
+        state.boosters[type]--;
+        if (state.usedBase[type] < state.baseBoosters[type]) {
+          state.usedBase[type]++;
+        } else if (meta.boosterBag[type] > 0) {
+          meta.boosterBag[type]--;
+          saveMeta();
+        }
+      }
+
       function useBooster(type) {
         if (!state || !state.running || state.paused || state.won) return;
         if (state.boosters[type] <= 0) return;
@@ -1283,7 +1403,7 @@
             showToast('Светлячок не видит прохода — дождись смены стен!');
             return;
           }
-          state.boosters.firefly--;
+          consumeBoosterCharge('firefly');
           const duration = 3.0 + meta.upgrades.fireflyDur * 0.6;
           state.firefly = {
             path,
@@ -1295,9 +1415,9 @@
             trail: []
           };
           AudioFX.fireflyLaunch();
-          showToast(`🪲 Светлячок ведёт к ${!state.player.hasKey ? 'ключу' : 'выходу'} (${duration.toFixed(1)}с)`);
+          showToast(`🦋 Светлячок ведёт к ${!state.player.hasKey ? 'ключу' : 'выходу'} (${duration.toFixed(1)}с)`);
         } else if (type === 'sonar') {
-          state.boosters.sonar--;
+          consumeBoosterCharge('sonar');
           const maxR = 7.5 + meta.upgrades.sonarRange * 2.0;
           state.sonars.push({
             x: state.player.x,
@@ -1308,14 +1428,14 @@
             holdTimer: 2.5
           });
           AudioFX.sonarPing();
-          showToast('📡 Эхолокатор: сканирование стен...');
+          showToast('🔔 Колокол эха: сканирование стен...');
         } else if (type === 'speed') {
-          state.boosters.speed--;
+          consumeBoosterCharge('speed');
           state.speedTimer = 6.0;
           AudioFX.speedBoost();
-          showToast('⚡ Ускорение активно (6с)');
+          showToast('🪶 Перо ветра: ускорение (6с)');
         } else if (type === 'flare') {
-          state.boosters.flare--;
+          consumeBoosterCharge('flare');
           state.flares.push({ x: state.player.x, y: state.player.y, radius: 3.4, pulse: 0 });
           const gx = Math.floor(state.player.x);
           const gy = Math.floor(state.player.y);
@@ -1327,7 +1447,7 @@
           AudioFX.flareDrop();
           showToast('🔥 Маяк установлен на перекрёстке');
         } else if (type === 'prism') {
-          state.boosters.prism--;
+          consumeBoosterCharge('prism');
           state.prismTimer = 5.0;
           state.flashlightOn = true;
           AudioFX.prismActivate();
@@ -1678,7 +1798,7 @@
             state.overchargeTimer = 2.2;
             AudioFX.batteryPickup();
             spawnParticles(bat.x + 0.5, bat.y + 0.5, '#4ade80', 12, 2.4);
-            showToast('🔋 +40% заряда и перегрузка луча!');
+            showToast('🔮 +40% маны света и перегрузка луча!');
           }
         }
 
@@ -1898,7 +2018,14 @@
           AudioFX.secretBreak();
           spawnParticles(gx + 0.5, gy + 0.5, '#38bdf8', 22, 3.0);
           const names = { firefly: 'Светлячок', sonar: 'Эхолокатор', speed: 'Ускорение', prism: 'Призма' };
-          showToast(`💎 Тайник открыт! +15 ✨ и бустер «${names[sec.reward]}»`);
+          const nextNote = MAGE_NOTES.find(n => !meta.foundNotes.includes(n.id));
+          if (nextNote) {
+            meta.foundNotes.push(nextNote.id);
+            saveMeta();
+            showToast(`📜 Записка (${nextNote.author}) +15 ✨ и «${names[sec.reward]}»!`);
+          } else {
+            showToast(`💎 Тайник открыт! +15 ✨ и бустер «${names[sec.reward]}»`);
+          }
           updateBoosterUI();
         }
       }
@@ -1925,7 +2052,7 @@
           saveMeta();
           AudioFX.victory();
           spawnParticles(state.player.x, state.player.y, '#fde047', 40, 4.5);
-          document.getElementById('victoryStars').textContent = '✨🏆✨';
+          document.getElementById('victoryStars').textContent = '✨👑✨';
           document.getElementById('victoryTitle').textContent = 'Золотой бонус завершён!';
           document.getElementById('vicTime').textContent = '00:20';
           document.getElementById('vicBattery').textContent = '∞';
@@ -1960,7 +2087,9 @@
           spawnParticles(state.maze.exit.x + 0.5, state.maze.exit.y + 0.5, '#fbbf24', 36, 4.2);
 
           document.getElementById('victoryStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-          document.getElementById('victoryTitle').textContent = `Уровень ${currentLevel} пройден!`;
+          document.getElementById('victoryTitle').textContent = currentLevel === 8
+            ? 'Печать Духа разрушена! Орден свободен!'
+            : `Уровень ${currentLevel} пройден!`;
           document.getElementById('vicTime').textContent = formatTime(state.elapsed);
           document.getElementById('vicBattery').textContent = `${Math.round(batRatio * 100)}%`;
           document.getElementById('vicSparks').textContent = `+${state.sparksEarned}`;
@@ -2352,18 +2481,30 @@
           }
         }
 
-        // Batteries
+        // Arcane Mana Crystals (restore lantern light)
         for (const bat of state.maze.batteries) {
           if (bat.collected) continue;
           const v = getObjVis(bat.x, bat.y);
           if (v <= 0.04) continue;
           ctx.globalAlpha = v;
           const bx = (bat.x + 0.5) * tile;
-          const by = (bat.y + 0.5) * tile + Math.sin(now * 1.3 + bat.x) * 1.5;
-          ctx.fillStyle = '#22c55e';
-          ctx.fillRect(bx - tile * 0.16, by - tile * 0.22, tile * 0.32, tile * 0.44);
-          ctx.fillStyle = '#bbf7d0';
-          ctx.fillRect(bx - tile * 0.08, by - tile * 0.28, tile * 0.16, tile * 0.06);
+          const by = (bat.y + 0.5) * tile + Math.sin(now * 1.3 + bat.x) * 1.8;
+          ctx.fillStyle = '#34d399';
+          ctx.beginPath();
+          ctx.moveTo(bx, by - tile * 0.27);
+          ctx.lineTo(bx + tile * 0.17, by);
+          ctx.lineTo(bx, by + tile * 0.27);
+          ctx.lineTo(bx - tile * 0.17, by);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#d1fae5';
+          ctx.beginPath();
+          ctx.moveTo(bx, by - tile * 0.18);
+          ctx.lineTo(bx + tile * 0.07, by);
+          ctx.lineTo(bx, by + tile * 0.1);
+          ctx.lineTo(bx - tile * 0.07, by);
+          ctx.closePath();
+          ctx.fill();
         }
 
         // Sparks
@@ -2627,7 +2768,7 @@
         document.getElementById('feverLabel').classList.toggle('hidden', state.feverTimer <= 0);
 
         const lightBtn = document.getElementById('btnToggleLight');
-        lightBtn.textContent = state.flashlightOn ? '🔦 Вкл' : '🌑 Выкл';
+        lightBtn.textContent = state.flashlightOn ? '🏮 Свет' : '🌑 Мрак';
         lightBtn.className = state.flashlightOn
           ? 'px-2 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold hover:bg-amber-500/30 shrink-0'
           : 'px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-400 text-xs font-semibold hover:bg-slate-700 shrink-0';
@@ -2941,21 +3082,77 @@
         document.getElementById('btnStartGameText').textContent = hasStartedOnce ? 'Продолжить лабиринт' : 'Войти в лабиринт';
       }
 
+      function setGameplayHudVisible(visible) {
+        document.getElementById('batteryHudGroup').classList.toggle('hud-hidden', !visible);
+        document.getElementById('boosterDock').classList.toggle('hud-hidden', !visible);
+        resizeCanvas();
+      }
+
       function openMainMenu() {
         if (state) state.paused = true;
         document.getElementById('careerOverlay').classList.add('hidden');
         document.getElementById('settingsOverlay').classList.add('hidden');
         document.getElementById('workshopOverlay').classList.add('hidden');
+        document.getElementById('shopOverlay').classList.add('hidden');
+        setGameplayHudVisible(false);
         renderMainMenu();
         document.getElementById('welcomeOverlay').classList.remove('hidden');
       }
 
       function closeAllMenus() {
+        if (!hasStartedOnce) {
+          openMainMenu();
+          return;
+        }
         document.getElementById('welcomeOverlay').classList.add('hidden');
         document.getElementById('careerOverlay').classList.add('hidden');
         document.getElementById('settingsOverlay').classList.add('hidden');
         document.getElementById('workshopOverlay').classList.add('hidden');
+        document.getElementById('shopOverlay').classList.add('hidden');
+        setGameplayHudVisible(true);
         if (state && !state.won) state.paused = false;
+      }
+
+      function renderShop() {
+        document.getElementById('shopSparks').textContent = meta.sparks;
+        const list = document.getElementById('shopItemsList');
+        list.innerHTML = '';
+        for (const item of SHOP_ITEMS) {
+          const owned = meta.boosterBag[item.id] || 0;
+          const canBuy = meta.sparks >= item.cost;
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/60 flex items-center justify-between gap-2.5';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700/70 flex items-center justify-center text-lg shrink-0">${item.icon}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-100">${item.name}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold">В запасе: ${owned}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 truncate">${item.desc}</div>
+              </div>
+            </div>
+            <button data-buy-boost="${item.id}" ${!canBuy ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 transition ${
+              canBuy ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
+              ${item.cost} ✨
+            </button>
+          `;
+          list.appendChild(row);
+        }
+        const bundleBtn = document.getElementById('btnBuyBundle');
+        const canBundle = meta.sparks >= 55;
+        bundleBtn.disabled = !canBundle;
+        bundleBtn.style.opacity = canBundle ? '1' : '0.45';
+      }
+
+      function openShop() {
+        if (state) state.paused = true;
+        document.getElementById('welcomeOverlay').classList.add('hidden');
+        setGameplayHudVisible(false);
+        renderShop();
+        document.getElementById('shopOverlay').classList.remove('hidden');
       }
 
       function renderCareer() {
@@ -3007,6 +3204,35 @@
           `;
           container.appendChild(box);
         }
+
+        // Render collected Mage Diary Notes
+        const found = meta.foundNotes || [];
+        document.getElementById('careerNotesCount').textContent = `${found.length} / ${MAGE_NOTES.length}`;
+        const notesList = document.getElementById('careerNotesList');
+        notesList.innerHTML = '';
+        for (const n of MAGE_NOTES) {
+          const isFound = found.includes(n.id);
+          const item = document.createElement('div');
+          item.className = `p-2.5 rounded-xl border text-xs ${
+            isFound ? 'bg-slate-900/80 border-amber-400/25 text-slate-200' : 'bg-slate-900/40 border-slate-800 text-slate-500'
+          }`;
+          item.innerHTML = isFound
+            ? `<div class="font-bold text-amber-300 text-[11px] mb-0.5">${n.author}</div><div class="italic leading-snug">${n.text}</div>`
+            : `<div class="text-[11px]">🔒 Спрятано за треснувшей стеной в лабиринте</div>`;
+          notesList.appendChild(item);
+        }
+      }
+
+      function showChapterStory(lvl) {
+        const story = CHAPTER_STORIES[lvl];
+        if (!story) return;
+        meta.seenChapters.push(lvl);
+        saveMeta();
+        if (state) state.paused = true;
+        document.getElementById('chapStoryTag').textContent = story.tag;
+        document.getElementById('chapStoryTitle').textContent = story.title;
+        document.getElementById('chapStoryText').textContent = story.text;
+        document.getElementById('chapterStoryOverlay').classList.remove('hidden');
       }
 
       function openCareer() {
@@ -3050,12 +3276,19 @@
         if (state) state.paused = true;
         document.getElementById('careerOverlay').classList.add('hidden');
         document.getElementById('welcomeOverlay').classList.add('hidden');
+        document.getElementById('shopOverlay').classList.add('hidden');
+        setGameplayHudVisible(false);
         renderWorkshop();
         document.getElementById('workshopOverlay').classList.remove('hidden');
       }
 
       function closeWorkshop() {
+        if (!hasStartedOnce) {
+          openMainMenu();
+          return;
+        }
         document.getElementById('workshopOverlay').classList.add('hidden');
+        setGameplayHudVisible(true);
         if (state && !state.won) state.paused = false;
       }
 
@@ -3153,11 +3386,59 @@
         AudioFX.init();
         hasStartedOnce = true;
         closeAllMenus();
+        if (CHAPTER_STORIES[currentLevel] && !meta.seenChapters.includes(currentLevel)) {
+          showChapterStory(currentLevel);
+        }
+      });
+
+      document.getElementById('btnCloseChapterStory').addEventListener('click', () => {
+        AudioFX.init();
+        document.getElementById('chapterStoryOverlay').classList.add('hidden');
+        if (state && !state.won) state.paused = false;
       });
 
       document.getElementById('btnOpenMenu').addEventListener('click', openMainMenu);
       document.getElementById('btnMenuCareer').addEventListener('click', openCareer);
+      document.getElementById('btnMenuShop').addEventListener('click', openShop);
       document.getElementById('btnMenuSettings').addEventListener('click', openSettings);
+      document.getElementById('btnShopBack').addEventListener('click', openMainMenu);
+      document.getElementById('btnCloseShop').addEventListener('click', closeAllMenus);
+
+      document.getElementById('shopItemsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-buy-boost]');
+        if (!btn || btn.disabled) return;
+        const id = btn.dataset.buyBoost;
+        const item = SHOP_ITEMS.find(i => i.id === id);
+        if (!item || meta.sparks < item.cost) return;
+        AudioFX.init();
+        meta.sparks -= item.cost;
+        meta.boosterBag[id] = (meta.boosterBag[id] || 0) + 1;
+        if (state && state.boosters) {
+          state.boosters[id]++;
+          updateBoosterUI();
+        }
+        saveMeta();
+        AudioFX.batteryPickup();
+        renderShop();
+        updateHUD();
+        showToast(`💰 Куплено: ${item.icon} ${item.name}!`);
+      });
+
+      document.getElementById('btnBuyBundle').addEventListener('click', () => {
+        if (meta.sparks < 55) return;
+        AudioFX.init();
+        meta.sparks -= 55;
+        for (const item of SHOP_ITEMS) {
+          meta.boosterBag[item.id] = (meta.boosterBag[item.id] || 0) + 1;
+          if (state && state.boosters) state.boosters[item.id]++;
+        }
+        if (state) updateBoosterUI();
+        saveMeta();
+        AudioFX.keyPickup();
+        renderShop();
+        updateHUD();
+        showToast('⚜️ Сундук Ордена добавлен в запас!');
+      });
       document.getElementById('btnCareerBack').addEventListener('click', openMainMenu);
       document.getElementById('btnCloseCareer').addEventListener('click', closeAllMenus);
       document.getElementById('btnSettingsBack').addEventListener('click', openMainMenu);
@@ -3302,6 +3583,7 @@
         resizeCanvas();
         startLevel(Math.min(meta.maxLevel || 1, 8));
         state.paused = true; // wait until main menu is dismissed
+        setGameplayHudVisible(false);
         renderMainMenu();
         if (rafId) cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(loop);
